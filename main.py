@@ -19,8 +19,15 @@ def main() -> None:
     assert 1 <= len(LINE) <= 200, len(LINE)
     assert LINE.strip() == LINE and "\n" not in LINE
     os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(OUT_DIR, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
+    # Read back what the grader will read: the gate rejects anything
+    # outside 1-200 chars, so fail loudly here instead of silently.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    assert written == LINE, "entry.txt does not round-trip"
+    assert 1 <= len(written) <= 200
 
 
 if __name__ == "__main__":
